@@ -253,7 +253,7 @@ class File(DeactivableMixin, ModelSQL, ModelView):
 
     @classmethod
     @ModelView.button
-    def generate_uri(cls, files):
+    def generate_uri(cls, files, sites=None):
         pool = Pool()
         URI = pool.get('www.uri')
         Model = pool.get('ir.model')
@@ -269,7 +269,10 @@ class File(DeactivableMixin, ModelSQL, ModelView):
 
         endpoint = endpoint_model[0]
 
+        site_ids = {site.id for site in sites} if sites is not None else None
         for file_ in files:
+            if site_ids is not None and file_.site and file_.site.id not in site_ids:
+                continue
             if not file_.site:
                 raise UserError(
                     gettext('voyager_cms.msg_file_generate_uri_missing_site',
@@ -498,7 +501,7 @@ class Article(DeactivableMixin, Workflow, ModelSQL, ModelView):
 
     @classmethod
     @ModelView.button
-    def generate_uri(cls, articles):
+    def generate_uri(cls, articles, sites=None):
         pool = Pool()
         URI = pool.get('www.uri')
         Model = pool.get('ir.model')
@@ -511,7 +514,10 @@ class Article(DeactivableMixin, Workflow, ModelSQL, ModelView):
         endpoint = endpoint_model[0]
         Lang = pool.get('ir.lang')
 
+        site_ids = {site.id for site in sites} if sites is not None else None
         for article in articles:
+            if site_ids is not None and article.site and article.site.id not in site_ids:
+                continue
             if not article.site:
                 raise UserError(
                     gettext('voyager_cms.msg_page_generate_uri_missing_site',
@@ -1322,7 +1328,7 @@ class Page(Workflow, ModelSQL, ModelView):
 
     @classmethod
     @ModelView.button
-    def generate_uri(cls, pages):
+    def generate_uri(cls, pages, sites=None):
         pool = Pool()
         URI = pool.get('www.uri')
         Model = pool.get('ir.model')
@@ -1338,7 +1344,10 @@ class Page(Workflow, ModelSQL, ModelView):
 
         endpoint = endpoint_model[0]
 
+        site_ids = {site.id for site in sites} if sites is not None else None
         for page in pages:
+            if site_ids is not None and page.site and page.site.id not in site_ids:
+                continue
             if not page.site:
                 raise UserError(
                     gettext('voyager_cms.msg_page_generate_uri_missing_site',
