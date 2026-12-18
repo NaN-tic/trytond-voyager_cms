@@ -2027,6 +2027,15 @@ class ContentWrapper(Endpoint):
     _type = []
     page = fields.Many2One('www.page', 'Page')
 
+    def create_tag(self):
+        # Validate before the render cache, including downstream render overrides.
+        if (not self.page or not self.site or self.page.site != self.site
+                or not self.site._allow_page_state_in_environment(self.page)):
+            self._tag = Response('Page not found', status=404,
+                content_type='text/plain', headers={'Cache-Control': 'no-store'})
+            return
+        super().create_tag()
+
     def get_not_found_content(self):
         with div() as content:
             content.add(div(_("Page not found")))
@@ -2211,12 +2220,9 @@ class VoyagerSite(metaclass=PoolMeta):
     def _allow_page_state_in_environment(page, web_prefix=None):
         if not page:
             return True
-        # Requests coming from Tryton routes always pass a web_prefix and must
-        # keep draft pages reachable for internal use and development.
-        if web_prefix:
+        # Only the internal preview, not a URL prefix, authorizes drafts.
+        if Transaction().context.get('voyager_cms_preview'):
             return True
-        # Standalone voyager/app.py requests do not pass a web_prefix and must
-        # expose only published pages.
         return page.state == 'published'
 
     def check_request_uri(self, voyager_uri, web_prefix=None):
