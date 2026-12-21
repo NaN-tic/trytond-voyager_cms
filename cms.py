@@ -2159,8 +2159,7 @@ class VoyagerURI(metaclass=PoolMeta):
 
         return where & (
             (table.resource == None)
-            | ~table.resource.in_(draft_articles)
-            | ~table.resource.in_(draft_pages)
+            | (~table.resource.in_(draft_articles) & ~table.resource.in_(draft_pages))
         )
 
     @classmethod
