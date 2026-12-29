@@ -900,6 +900,19 @@ class Comment(Workflow, ModelSQL, ModelView):
     def draft(cls, comments):
         pass
 
+    def get_rec_name(self, name):
+        parts = []
+        if self.user:
+            parts.append(self.user.rec_name)
+        if self.state:
+            field = type(self).state
+            parts.append(field.translated().__get__(self, type(self)))
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('user.rec_name', *clause[1:])]
+
 
 class Page(Workflow, ModelSQL, ModelView):
     __name__ = 'www.page'
@@ -2019,6 +2032,15 @@ class Schema(ModelSQL, ModelView):
         if self.element and self.element.model:
             model_name = self.element.model.name
         return self._schema_fields_for_model(model_name)
+
+    def get_rec_name(self, name):
+        if self.element:
+            return self.element.rec_name
+        return super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('element.rec_name', *clause[1:])]
 
 
 class ContentWrapper(Endpoint):
