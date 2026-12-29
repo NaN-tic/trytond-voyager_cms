@@ -2,4 +2,5 @@
     <field name="title"/>
     <field name="site"/>
     <field name="author" optional="1"/>
+    <field name="published_date" optional="0"/>
 </tree>
